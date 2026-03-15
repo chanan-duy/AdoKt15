@@ -1,0 +1,36 @@
+<div class="mx-auto p-2" style="max-width: fit-content">
+	<h2 class="h4 mb-3">student</h2>
+	<p class="mb-2">Name: @Name</p>
+	<p class="mb-3">Age: @_currentAge</p>
+	<div class="d-flex gap-2">
+		<button class="btn btn-primary" @onclick="IncreaseAge">increase</button>
+		<button class="btn btn-outline-secondary" @onclick="ResetAge">reset</button>
+	</div>
+</div>
+
+@code {
+
+	[Parameter]
+	public string Name { get; set; } = string.Empty;
+
+	[Parameter]
+	public int Age { get; set; }
+
+	private int _currentAge;
+
+	protected override void OnParametersSet()
+	{
+		_currentAge = Age;
+	}
+
+	private void IncreaseAge()
+	{
+		_currentAge++;
+	}
+
+	private void ResetAge()
+	{
+		_currentAge = Age;
+	}
+
+}
