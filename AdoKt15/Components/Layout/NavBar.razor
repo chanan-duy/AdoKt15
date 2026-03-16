@@ -11,7 +11,7 @@
 	</div>
 	<div class="nav-item">
 		<button class="nav-link p-2" @onclick="NavigateToRandomDetailsComponent">
-			Detail
+			Random Detail
 		</button>
 	</div>
 	<div class="nav-item">
@@ -25,7 +25,7 @@
 		</button>
 	</div>
 	<div class="ms-auto">
-		<span>Current route: @(CurrentRoute)</span>
+		<span>Current url: @CurrentRoute</span>
 	</div>
 </nav>
 
@@ -42,6 +42,7 @@
 	{
 		Logger.LogInformation("New location: {Location}", e.Location);
 		CurrentRoute = e.Location;
+		StateHasChanged();
 	}
 
 	public void Dispose()
