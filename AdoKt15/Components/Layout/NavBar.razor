@@ -1,0 +1,67 @@
+@rendermode InteractiveServer
+@inject ILogger<MainLayout> Logger
+@inject NavigationManager Navigation
+@implements IDisposable
+
+<nav class="d-flex flex-row p-2 align-items-center">
+	<div class="nav-item">
+		<button class="nav-link p-2" @onclick="NavigateToHomeComponent">
+			Home
+		</button>
+	</div>
+	<div class="nav-item">
+		<button class="nav-link p-2" @onclick="NavigateToRandomDetailsComponent">
+			Detail
+		</button>
+	</div>
+	<div class="nav-item">
+		<button class="nav-link p-2" @onclick="@(_ => NavigateToProductsComponent())">
+			Products
+		</button>
+	</div>
+	<div class="nav-item">
+		<button class="nav-link p-2" @onclick="@(_ => NavigateToProductsComponent("something"))">
+			Products of Something
+		</button>
+	</div>
+	<div class="ms-auto">
+		<span>Current route: @(CurrentRoute)</span>
+	</div>
+</nav>
+
+@code {
+	private string CurrentRoute { get; set; } = "";
+
+	protected override void OnInitialized()
+	{
+		Navigation.LocationChanged += HandleLocationChanged;
+		CurrentRoute = Navigation.Uri;
+	}
+
+	private void HandleLocationChanged(object? sender, LocationChangedEventArgs e)
+	{
+		Logger.LogInformation("New location: {Location}", e.Location);
+		CurrentRoute = e.Location;
+	}
+
+	public void Dispose()
+	{
+		Navigation.LocationChanged -= HandleLocationChanged;
+	}
+
+	private void NavigateToHomeComponent()
+	{
+		Navigation.NavigateTo("");
+	}
+
+	private void NavigateToRandomDetailsComponent()
+	{
+		Navigation.NavigateTo($"details/{Random.Shared.Next(0, 1000)}");
+	}
+
+	private void NavigateToProductsComponent(string? category = null)
+	{
+		Navigation.NavigateTo(string.IsNullOrWhiteSpace(category) ? "products" : $"products/{category}");
+	}
+
+}

@@ -1,0 +1,16 @@
+@page "/products/{Category?}"
+
+<PageTitle>Products@(string.IsNullOrWhiteSpace(Category) ? "" : $" of {Category}")</PageTitle>
+
+<h3>Products</h3>
+@if (!string.IsNullOrWhiteSpace(Category))
+{
+	<span>@Category</span>
+}
+
+@code {
+
+	[Parameter]
+	public string? Category { get; set; }
+
+}
