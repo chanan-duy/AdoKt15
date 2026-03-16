@@ -1,13 +1,30 @@
 @page "/details/{Id:int}"
+@inject LocalizationState Localizer
+@implements IDisposable
 
-<PageTitle>Details of @(Id)</PageTitle>
+<PageTitle>@Localizer["DetailsOf"] @(Id)</PageTitle>
 
-<h3>Details</h3>
+<h3>@Localizer["Details"]</h3>
 <span>@(Id)</span>
 
 @code {
 
 	[Parameter]
 	public int Id { get; set; }
+
+	protected override void OnInitialized()
+	{
+		Localizer.OnChange += HandleLanguageChanged;
+	}
+
+	private void HandleLanguageChanged()
+	{
+		InvokeAsync(StateHasChanged);
+	}
+
+	public void Dispose()
+	{
+		Localizer.OnChange -= HandleLanguageChanged;
+	}
 
 }

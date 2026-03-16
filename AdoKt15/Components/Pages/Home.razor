@@ -1,6 +1,27 @@
 ﻿@page "/"
 @rendermode InteractiveServer
+@inject LocalizationState Localizer
+@implements IDisposable
 
-<PageTitle>Home</PageTitle>
+<PageTitle>@Localizer["Home"]</PageTitle>
 
 <StudentComponent Name="John John" Age="24"/>
+
+@code {
+
+	protected override void OnInitialized()
+	{
+		Localizer.OnChange += HandleLanguageChanged;
+	}
+
+	private void HandleLanguageChanged()
+	{
+		InvokeAsync(StateHasChanged);
+	}
+
+	public void Dispose()
+	{
+		Localizer.OnChange -= HandleLanguageChanged;
+	}
+
+}

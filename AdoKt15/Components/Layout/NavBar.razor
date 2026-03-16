@@ -1,31 +1,37 @@
 @rendermode InteractiveServer
 @inject ILogger<MainLayout> Logger
+@inject LocalizationState Localizer
 @inject NavigationManager Navigation
 @implements IDisposable
 
 <nav class="d-flex flex-row p-2 align-items-center">
 	<div class="nav-item">
 		<button class="nav-link p-2" @onclick="NavigateToHomeComponent">
-			Home
+			@Localizer["Home"]
 		</button>
 	</div>
 	<div class="nav-item">
 		<button class="nav-link p-2" @onclick="NavigateToRandomDetailsComponent">
-			Random Detail
+			@Localizer["RandomDetail"]
 		</button>
 	</div>
 	<div class="nav-item">
 		<button class="nav-link p-2" @onclick="@(_ => NavigateToProductsComponent())">
-			Products
+			@Localizer["Products"]
 		</button>
 	</div>
 	<div class="nav-item">
 		<button class="nav-link p-2" @onclick="@(_ => NavigateToProductsComponent("something"))">
-			Products of Something
+			@Localizer["ProductsOfSomething"]
 		</button>
 	</div>
 	<div class="ms-auto">
-		<span>Current url: @CurrentRoute</span>
+		<button class="btn p-2" @onclick="Localizer.ToggleLanguage">
+			@Localizer["SwitchToRussian"]
+		</button>
+	</div>
+	<div class="ms-3">
+		<span>@Localizer["CurrentUrl"]: @CurrentRoute</span>
 	</div>
 </nav>
 
@@ -35,7 +41,13 @@
 	protected override void OnInitialized()
 	{
 		Navigation.LocationChanged += HandleLocationChanged;
+		Localizer.OnChange += HandleLanguageChanged;
 		CurrentRoute = Navigation.Uri;
+	}
+
+	private void HandleLanguageChanged()
+	{
+		InvokeAsync(StateHasChanged);
 	}
 
 	private void HandleLocationChanged(object? sender, LocationChangedEventArgs e)
@@ -48,6 +60,7 @@
 	public void Dispose()
 	{
 		Navigation.LocationChanged -= HandleLocationChanged;
+		Localizer.OnChange -= HandleLanguageChanged;
 	}
 
 	private void NavigateToHomeComponent()

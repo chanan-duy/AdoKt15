@@ -1,4 +1,5 @@
 using AdoKt15.Components;
+using AdoKt15.Services;
 
 namespace AdoKt15;
 
@@ -11,6 +12,7 @@ public class Program
 		// Add services to the container.
 		builder.Services.AddRazorComponents()
 			.AddInteractiveServerComponents();
+		builder.Services.AddScoped<LocalizationState>();
 
 		var app = builder.Build();
 

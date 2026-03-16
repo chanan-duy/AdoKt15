@@ -1,8 +1,10 @@
 @page "/products/{Category?}"
+@inject LocalizationState Localizer
+@implements IDisposable
 
-<PageTitle>Products@(string.IsNullOrWhiteSpace(Category) ? "" : $" of {Category}")</PageTitle>
+<PageTitle>@GetPageTitle()</PageTitle>
 
-<h3>Products</h3>
+<h3>@Localizer["Products"]</h3>
 @if (!string.IsNullOrWhiteSpace(Category))
 {
 	<span>@Category</span>
@@ -12,5 +14,27 @@
 
 	[Parameter]
 	public string? Category { get; set; }
+
+	protected override void OnInitialized()
+	{
+		Localizer.OnChange += HandleLanguageChanged;
+	}
+
+	private string GetPageTitle()
+	{
+		return string.IsNullOrWhiteSpace(Category)
+			? Localizer["Products"]
+			: $"{Localizer["ProductsOf"]} {Category}";
+	}
+
+	private void HandleLanguageChanged()
+	{
+		InvokeAsync(StateHasChanged);
+	}
+
+	public void Dispose()
+	{
+		Localizer.OnChange -= HandleLanguageChanged;
+	}
 
 }
