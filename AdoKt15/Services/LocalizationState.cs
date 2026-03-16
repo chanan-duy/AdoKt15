@@ -22,7 +22,7 @@ public class LocalizationState
 
 	public event Action? OnChange;
 
-	private string CurrentLanguage { get; set; } = "en";
+	public string CurrentLanguage { get; private set; } = "en";
 
 	public string this[string key]
 	{
@@ -39,7 +39,19 @@ public class LocalizationState
 
 	public void ToggleLanguage()
 	{
-		CurrentLanguage = CurrentLanguage == "en" ? "ru" : "en";
+		SetLanguage(CurrentLanguage == "en" ? "ru" : "en");
+	}
+
+	public void SetLanguage(string? language)
+	{
+		var normalizedLanguage = language == "ru" ? "ru" : "en";
+
+		if (CurrentLanguage == normalizedLanguage)
+		{
+			return;
+		}
+
+		CurrentLanguage = normalizedLanguage;
 		OnChange?.Invoke();
 	}
 }

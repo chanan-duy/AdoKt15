@@ -1,5 +1,6 @@
 @rendermode InteractiveServer
 @inject ILogger<MainLayout> Logger
+@inject IJSRuntime Js
 @inject LocalizationState Localizer
 @inject NavigationManager Navigation
 @implements IDisposable
@@ -26,7 +27,7 @@
 		</button>
 	</div>
 	<div class="ms-auto">
-		<button class="btn p-2" @onclick="Localizer.ToggleLanguage">
+		<button class="btn p-2" @onclick="ToggleLanguageAsync">
 			@Localizer["SwitchToRussian"]
 		</button>
 	</div>
@@ -37,12 +38,25 @@
 
 @code {
 	private string CurrentRoute { get; set; } = "";
+	private bool _languageLoaded;
 
 	protected override void OnInitialized()
 	{
 		Navigation.LocationChanged += HandleLocationChanged;
 		Localizer.OnChange += HandleLanguageChanged;
 		CurrentRoute = Navigation.Uri;
+	}
+
+	protected override async Task OnAfterRenderAsync(bool firstRender)
+	{
+		if (!firstRender || _languageLoaded)
+		{
+			return;
+		}
+
+		var savedLanguage = await Js.InvokeAsync<string?>("adoLocalization.getLanguage");
+		_languageLoaded = true;
+		Localizer.SetLanguage(savedLanguage);
 	}
 
 	private void HandleLanguageChanged()
@@ -76,6 +90,12 @@
 	private void NavigateToProductsComponent(string? category = null)
 	{
 		Navigation.NavigateTo(string.IsNullOrWhiteSpace(category) ? "products" : $"products/{category}");
+	}
+
+	private async Task ToggleLanguageAsync()
+	{
+		Localizer.ToggleLanguage();
+		await Js.InvokeVoidAsync("adoLocalization.setLanguage", Localizer.CurrentLanguage);
 	}
 
 }
